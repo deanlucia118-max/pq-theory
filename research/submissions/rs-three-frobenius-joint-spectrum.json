@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "Exact joint spectrum of three consecutive binary Frobenius centres in Reed–Solomon (formal)",
+  "claim": "Exact joint spectrum of three consecutive binary Frobenius centres x^(2^a), x^(2^(a+1)), x^(2^(a+2)) against full-length dimension-two Reed-Solomon over any finite field F of characteristic two (theorem Spectrum3.contribution). For every slope triple (m,n,p), all nonempty joint agreement supports have size one, or all have size two. The two-case occurs exactly when m,n,p are nonzero, h=n/m^2 satisfies h^(2^a)=m*h, and p=n^3/m^2. There are |F|-1 exceptional triples; the only diagonal one is (1,1,1). Compatible intercept triples number |F| in the ordinary case and |F|/2 in the exceptional case. Verbatim Lean definitions and statement (inside namespace Spectrum3):\n\ndef intercepts (a : ℕ) (slopes : F × F × F) (x : F) : F × F × F :=\n  (x ^ (2 ^ a) - slopes.1*x, x ^ (2 ^ (a+1)) - slopes.2.1*x, x ^ (2 ^ (a+2)) - slopes.2.2*x)\n\ndef step (slopes : F × F × F) : F := slopes.2.1 / slopes.1^2\n\ndef exceptional (a : ℕ) (slopes : F × F × F) : Prop :=\n  slopes.1 ≠ 0 ∧ slopes.2.1 ≠ 0 ∧ slopes.2.2 ≠ 0 ∧\n  (step slopes) ^ (2 ^ a) = slopes.1 * step slopes ∧\n  slopes.2.2 = slopes.2.1^3 / slopes.1^2\n\ndef weight (a : ℕ) (slopes : F × F × F) [DecidableEq F] : ℕ :=\n  if exceptional a slopes then 2 else 1\n\ndef joint (a : ℕ) (slopes b : F × F × F) : Finset F :=\n  univ.filter fun x => intercepts a slopes x = b\n\ndef compatible (a : ℕ) (slopes : F × F × F) : Finset (F × F × F) :=\n  univ.image (intercepts a slopes)\n\ntheorem contribution (a : ℕ) :\n    (∀ s b : F × F × F, (joint a s b).card =\n      if b ∈ compatible a s then weight a s else 0) ∧\n    (∀ s : F × F × F, (compatible a s).card * weight a s = Fintype.card F) ∧\n    ((univ : Finset (F × F × F)).filter (exceptional a)).card + 1 = Fintype.card F ∧\n    (∀ m : F, exceptional a (m,m,m) ↔ m=1)",
+  "novelty": "We extend the merged two-word joint spectrum (#1637) to three consecutive binary Frobenius words -- the first three-centre joint census on the pq-theory research branch: no three-centre Frobenius joint spectrum file or open PR exists (nearest open PRs #1679, #1893, #1742 are different objects: a three-word error budget, a triple-moment frontier for quadratic curves, and multiplicity-2 agreement). The new content is the third-word constraint: the joint kernel stays at most two-dimensional, and the exceptional set is cut by the new exact condition p = n^3/m^2 on the third slope -- the third word genuinely constrains the exceptional locus rather than repeating the two-word census. We count the exceptional triples (|F|-1), the compatible intercept triples (|F| or |F|/2), and show the only diagonal exceptional triple is (1,1,1). The proof is a new kernel computation (the top Frobenius power at the step) plus a fibre census over triples, not a parameter change of the two-word proof.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1637",
+      "relationship": "Merged two-word joint spectrum of consecutive binary Frobenius centres (template). It counts joint agreement for pairs of slopes; it does not determine the three-word census, the p = n^3/m^2 condition on the third slope, or the count over slope triples."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/849",
+      "relationship": "Single-centre Frobenius list spectrum; no joint-support census for three slopes and intercepts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/643",
+      "relationship": "Joint upper bound in a cubic-extension pencil; the new theorem counts compatibility and classifies every independently chosen slope triple."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/535",
+      "relationship": "Shifted norm-fibre overlap over quadratic extensions, rather than the exact additive joint spectrum for three consecutive Frobenius powers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1679",
+      "relationship": "Exact joint error budget for three fixed Reed-Solomon words under unequal caps. An error budget for three prescribed words, not a Frobenius joint spectrum; it does not count exceptional slope triples or compatible intercepts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1893",
+      "relationship": "Exact triple-moment correlated-agreement frontier for quadratic Reed-Solomon curves. A moment frontier for quadratic curves, not a joint spectrum of three Frobenius centres."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1742",
+      "relationship": "Exact correlated-agreement frontier for multiplicity-2 Reed-Solomon codes. A Johnson-regime bound for jet codes, not a Frobenius joint spectrum."
+    }
+  ],
+  "research_direction": "Summit T5: exact correlated agreement for binary Frobenius words in full-length dimension-two Reed–Solomon.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-word extension of merged #1637: eliminated the third kernel constraint by squaring the second relation at the step, forcing p = n^3/m^2, then counted exceptional slope triples and compatible intercept triples via their fibres. Duplicate search 2026-12-16 over pq-theory research submissions (481 files) and open PR titles: no three-centre Frobenius joint spectrum file or PR (nearest: #1679, #1893, #1742, all different objects). Constants verified in Python over GF(2), GF(4), GF(8) for a=0,1 (pointwise pow, no numpy) then proved in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rs-three-frobenius-joint-spectrum.json",
+    "reproduce": "Run pnp check research/submissions/rs-three-frobenius-joint-spectrum.json --lean; the checked root is Spectrum3.contribution. Local Lean 4.36.0 compile with --trust=0 exits 0; axioms are only propext, Classical.choice and Quot.sound. Independent exact census in Python over GF(2), GF(4), GF(8) for a=0,1 agrees: kernel sizes 1 or 2, exceptional count q-1, diagonal only (1,1,1), compatible counts q or q/2."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x022a062c47ad154a548e981efd2ca5afa3a51619",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the uncovered three-centre extension of merged #1637 from duplicate search, computed the exact constants, stated the joint-spectrum/count/diagonal theorems, wrote the Lean proof and record. AI-assisted (Muse Spark via Muse harness, directed by the wallet owner)."
+  },
+  "limitations": "Full evaluation domain, affine decoders, finite fields of characteristic two, and three consecutive Frobenius exponents. Does not claim a general proximity-gap theorem or faster decoding. The GF(2)/GF(4)/GF(8) census checks are independently replayed, not asserted as additional Lean theorems."
+}
