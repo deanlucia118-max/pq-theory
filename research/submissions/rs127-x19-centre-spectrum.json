@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "Summit T5: centre x^19 vs RS(127,2) exact spectrum [0, 1, 2, 3, 4, 19], gap 15, list 7 at 19 (formal)",
+  "claim": "Exact agreement spectrum of the monomial centre x^19 against RS(127,2) lines a+b*x over F_127, full domain (theorem Rs127X19Centre.rs127_x19_centre_spectrum_spectrum). agree a b counts the x in [0,127) with x^19 = a+b*x (mod 127); countRow a t counts the b with agreement t; censusRange/census sum over the 127 values of a. Exact spectrum over all 16129 lines: 0:5166, 1:7428, 2:2268, 3:1008, 4:252, 19:7 -- no line has agreement in [5,18] (gap 15), and the top lines are (a,b) = (0, 2^k), k = 0..6, with agreement 19 (7 lines at 19); companion total theorem: the counts sum to 16129, which together with the spectrum certifies the gap. The top is the homogeneous orbit of the scaling law (1 + gcd(18, 126) = 19, 7 lines); the exact counts at 0, 1, 2, 3, 4 are the new census content. Proof: kernel-checked finite census by decide in 32 row blocks, assembled with an additivity lemma. Verbatim Lean definitions and statement (inside namespace Rs127X19Centre):\n\ndef agree (a b : Nat) : Nat :=\n  ((List.range 127).filter\n    (fun x => (x ^ 19) % 127 == (a + b * x) % 127)).length\n\ndef countRow (a t : Nat) : Nat :=\n  ((List.range 127).filter (fun b => agree a b == t)).length\n\ndef censusRange : Nat -> Nat -> Nat -> Nat\n  | _, 0, _ => 0\n  | lo, n + 1, t => countRow lo t + censusRange (lo + 1) n t\n\ndef censusRange : Nat -> Nat -> Nat -> Nat\n  | _, 0, _ => 0\n  | lo, n + 1, t => countRow lo t + censusRange (lo + 1) n t\n\ntheorem rs127_x19_centre_spectrum_spectrum :\n    [0, 1, 2, 3, 4, 19].map census = [5166, 7428, 2268, 1008, 252, 7]",
+  "novelty": "We determine the exact agreement spectrum of the monomial centre x^19 against RS(127,2) -- the first RS(127,2) x^19 census: no RS(127,2) x^19 spectrum file exists on the pq-theory research branch and no open PR claims it, and the credited monomial-centre spectra are at other parameters (RS(97,2) x^16, RS(61,2) x^9) and do not determine this census. It is not implied by the general monomial-centre scaling-orbit law, which determines only the top orbit (agreement 19, list 7) and the divisibility of the generic counts, not the exact counts at 0, 1, 2, 3, 4 or the gap. The proof is a new census computation on the 127-row grid in 32 row blocks, not a parameter change of the RS(97,2) proof: the row structure, the block decomposition and the top-line classification are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1279",
+      "relationship": "Credited RS(97,2) x^16 centre spectrum (census template). Our RS(127,2) x^19 census is on a different field and exponent; the RS(97,2) count does not determine the RS(127,2) census, its gap or its top lines."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1632",
+      "relationship": "Credited RS(61,2) x^9 centre spectrum [0,1,2,3,5], list 15 at 5 (gap 2). Nearest credited precedent in the same species; different field and exponent, and our gap is 15 with a different top orbit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1864",
+      "relationship": "Open RS(127,2) x^13 monomial-centre census (signed claim). Same field, different exponent and spectrum [0,1,2,3,4,7], list 21 at 7; no overlap with the x^19 census."
+    },
+    {
+      "reference": "MuncleUscles/pq-theory credited monomial-centre-rs2-orbit-reduction",
+      "relationship": "General scaling-orbit decomposition for every monomial centre x^e vs RS(q,2). A structural law, not a spectrum census; it determines our top orbit (agreement 19, list 7) but not the exact counts at 0, 1, 2, 3, 4 or the gap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1880",
+      "relationship": "Open RS(113,2) x^14 monomial-centre spectrum (signed claim). Different field and exponent; no overlap with the RS(127,2) x^19 census."
+    }
+  ],
+  "research_direction": "Summit T5 Reed-Solomon proximity: exact monomial-centre agreement spectra and gaps for RS(127,2)",
+  "provenance": {
+    "discovery_basis": "Duplicate search 2026-12-16 over pq-theory research submissions (481 files listed), open PR titles and the ethpq credited pages: no RS(127,2) x^19 spectrum file or PR; parameters (127,2,x^19) chosen for the exact gap 15 and top list 7 from a fresh RS(2) rescan (primes 5..199, threshold gap>=1 and top-list>=7, calibrated by reproducing credited #1632 and open #1864 exactly); census computed in Python (exact integer arithmetic, double-checked by an independent brute-force implementation) then proved by kernel-checked single-pass counting.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rs127-x19-centre-spectrum.json",
+    "reproduce": "Run the pinned verifier on Rs127X19Centre.rs127_x19_centre_spectrum_spectrum. Local Lean 4.36.0 compile with --trust=0 exits 0; axioms are only propext and Quot.sound. Independent exact integer census (Python, two implementations) agrees: spectrum 0:5166, 1:7428, 2:2268, 3:1008, 4:252, 19:7, top lines (0, 2^k), k = 0..6."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x022a062c47ad154a548e981efd2ca5afa3a51619",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected uncovered (127,2,x^19) instance from the RS2 rescan, computed exact census, stated spectrum/total/census theorems, wrote Lean proof and record. AI-assisted (Muse Spark via Muse harness, directed by the wallet owner)."
+  },
+  "limitations": "Exact finite instance on the T5 ladder (q=127, dimension 2, centre x^19), not a general proximity-gap theorem; does not determine spectra for other fields, dimensions or centres."
+}
