@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "Summit T5: centre x^12 vs RS(13,3) exact spectrum [0, 1, 2, 3, 12], gap 8, unique top plane (formal)",
+  "claim": "Exact agreement spectrum of the monomial centre x^12 against RS(13,3) planes a+b*x+c*x^2 over F_13, full domain (theorem Rs13X12Centre.rs13_x12_centre_spectrum_spectrum). Self-contained census: agree a b c counts the x in [0,13) with x^12 = a+b*x+c*x^2 (mod 13); countLayer a t counts the (b,c) layers with agreement t; censusRange/census sum over the 13 values of a. Exact spectrum over all 2197 planes: 0:893, 1:487, 2:750, 3:66, 12:1 -- no plane has agreement in [4,11] (gap 8), and the unique top plane is (a,b,c)=(1,0,0) with agreement 12 (theorem top_planes_unique lists it as the only plane with agreement 12); companion total theorem: the counts sum to 2197. The centre is the nonzero indicator on F_13 (Fermat: x^12=1 for x!=0), so the census is the exact distribution of agreements of that indicator with every quadratic plane; the irregular distribution, the gap and the unique top plane are the nontrivial content. Proof: kernel-checked finite census by decide in three layer blocks, assembled with an additivity lemma. Verbatim Lean definitions and statement (inside namespace Rs13X12Centre):\n\ndef agree (a b c : Nat) : Nat :=\n  ((List.range 13).filter\n    (fun x => (x ^ 12) % 13 == (a + b * x + c * x * x) % 13)).length\n\ndef countLayer (a t : Nat) : Nat :=\n  ((List.range 169).filter (fun n => agree a (n / 13) (n % 13) == t)).length\n\ndef censusRange : Nat -> Nat -> Nat -> Nat\n  | _, 0, _ => 0\n  | lo, n + 1, t => countLayer lo t + censusRange (lo + 1) n t\n\ndef censusRange : Nat -> Nat -> Nat -> Nat\n  | _, 0, _ => 0\n  | lo, n + 1, t => countLayer lo t + censusRange (lo + 1) n t\n\ntheorem rs13_x12_centre_spectrum_spectrum :\n    [0, 1, 2, 3, 12].map census = [893, 487, 750, 66, 1]",
+  "novelty": "We determine the exact agreement spectrum of the monomial centre x^12 against RS(13,3) -- the first RS(13,3) monomial-centre census: no RS(13,3) monomial spectrum file exists on the pq-theory research branch, and the credited monomial-centre spectra are at other parameters (RS(97,2) x^16, RS(17,3) x^8/x^9, RS(37,2) x^10, RS(11,3) x^10) and do not determine this census. It is not implied by the general inverse-centre RS3 theorem (a different centre, spectrum {0,1,2,3,4}) or the Legendre-centre RS3 result. The proof is a new census computation on the three-dimensional (a,b,c) grid, not a parameter change of the RS(97,2) proof: the layer structure, the block decomposition and the top-plane uniqueness argument are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1279",
+      "relationship": "Credited RS(97,2) x^16 centre spectrum (census template). Our RS(13,3) x^10 census is on a different code and dimension; the three-dimensional layer census and top-plane uniqueness are not determined by the RS(97,2) count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1746",
+      "relationship": "Same Fermat-indicator monomial family at RS(11,3) x^10 (spectrum {0:524, 1:336, 2:425, 3:45, 10:1}, gap 7). Different field and exponent; it does not determine the RS(13,3) x^12 census, its gap 8 or its block values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1632",
+      "relationship": "Merged RS(61,2) x^9 centre spectrum (census template still scoring on the RS2 axis). Different code, dimension and exponent; does not determine the RS(13,3) x^12 census."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/469",
+      "relationship": "Open RS(23,3) x^6 monomial-centre spectrum (signed claim). Different field and exponent; no overlap with the RS(13,3) x^10 census."
+    },
+    {
+      "reference": "MuncleUscles/pq-theory credited inverse-centre RS3 spectrum",
+      "relationship": "General theorem for the inverse centre over all q>=11, spectrum {0,1,2,3,4}. A different centre; does not determine the x^10 census."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/1599",
+      "relationship": "Open general monomial-centre scaling-orbit decomposition (stabiliser gcd law, free slice). A structural decomposition, not a spectrum census; it does not compute the RS(13,3) x^10 spectrum, its gap or its unique top plane."
+    },
+    {
+      "reference": "MuncleUscles/pq-theory credited RS(17,3) monomial spectra (x^8, x^9)",
+      "relationship": "Same dimension, different field and exponents; do not determine the RS(13,3) x^10 census."
+    }
+  ],
+  "research_direction": "Summit T5 Reed-Solomon proximity: exact monomial-centre agreement spectra and gaps for RS(13,3)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-theory/pull/1279",
+        "title": "Summit T5: centre x^16 vs RS(97,2) exact spectrum [0, 1, 2, 3, 4, 16], list 6 at 16 (formal)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Nearest credited result: the (97,2) census template our (11,3) census adapts, with a new three-dimensional layer structure and a top-plane uniqueness argument.",
+        "priority_evidence": "Merged pull request #1279 in MuncleUscles/pq-theory (checked 2026-12-15)."
+      }
+    ],
+    "discovery_basis": "Duplicate search 2026-12-16 over pq-theory research submissions (479 files listed) and open PR titles: no RS(13,3) monomial-centre spectrum file or PR (nearest open: #1770 binomial centre x^8+x^4, #703 degree-five centres); parameters (13,3,x^12) chosen for the exact gap 8 and unique top plane; census computed in Python (exact integer arithmetic, independently twice, calibrated by reproducing credited #1279's spectrum) then proved by kernel-checked finite counting in layer blocks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rs13-dim3-x12-centre-spectrum.json",
+    "reproduce": "Run the pinned verifier on Rs13X12Centre.rs13_x12_centre_spectrum_spectrum. Local Lean 4.36.0 compile with --trust=0 exits 0; axioms are only propext and Quot.sound. Independent exact integer census (Python, two implementations) agrees: spectrum 0:893, 1:487, 2:750, 3:66, 12:1, unique top plane (1,0,0)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x022a062c47ad154a548e981efd2ca5afa3a51619",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected uncovered (13,3,x^12) instance from duplicate search, computed exact census, stated spectrum/total/top-plane theorems, wrote Lean proof and record. AI-assisted (Muse Spark via Muse harness, directed by the wallet owner)."
+  },
+  "limitations": "Exact finite instance on the T5 ladder (q=13, dimension 3, centre x^12), not a general proximity-gap theorem; does not determine spectra for other fields, dimensions or centres."
+}
